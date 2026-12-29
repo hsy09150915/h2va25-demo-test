@@ -1913,14 +1913,15 @@ function mountRte() {
 }
 
 function productListThumbHtml(p) {
-  return '<div style="width:48px;height:48px;border-radius:7px;overflow:hidden;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:10px;color:#9ca3af;text-align:center;line-height:1.3;flex-shrink:0;">' +
+  return '<div style="width:62px;height:62px;border-radius:9px;overflow:hidden;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:11px;color:#9ca3af;text-align:center;line-height:1.3;flex-shrink:0;">' +
     (p.images && p.images.length ? '<img src="' + p.images[0] + '" alt="' + esc(p.name) + '" style="width:100%;height:100%;object-fit:cover;">' : '사진 없음') +
   '</div>';
 }
 function renderProducts() {
-  var rows = state.products.map(function (p) {
+  var rows = state.products.map(function (p, idx) {
     var statusBadge = p.soldOut ? '<span class="badge warn">품절(전체)</span>'
       : (dealerSoldOutEntriesFor(p.id).length ? '<span class="badge warn">일부 대리점 품절</span>' : '<span class="badge ok">판매중</span>');
+    var isFirst = idx === 0, isLast = idx === state.products.length - 1;
     return '<tr>' +
       '<td>' + productListThumbHtml(p) + '</td>' +
       '<td>' + esc(p.code) + '</td>' +
@@ -1929,6 +1930,10 @@ function renderProducts() {
       '<td>' + won(p.sellingPrice) + '</td>' +
       '<td>' + stockOf(p.id).toLocaleString("ko-KR") + '</td>' +
       '<td>' + statusBadge + '</td>' +
+      '<td style="white-space:nowrap;">' +
+        '<button type="button" class="move-product-up" data-id="' + p.id + '" title="위로 올리기"' + (isFirst ? ' disabled' : '') + ' style="border:1px solid #d8dbe2;background:#fff;border-radius:6px;width:26px;height:26px;cursor:' + (isFirst ? 'default' : 'pointer') + ';color:' + (isFirst ? '#c7cad1' : '#444') + ';">▲</button> ' +
+        '<button type="button" class="move-product-down" data-id="' + p.id + '" title="아래로 내리기"' + (isLast ? ' disabled' : '') + ' style="border:1px solid #d8dbe2;background:#fff;border-radius:6px;width:26px;height:26px;cursor:' + (isLast ? 'default' : 'pointer') + ';color:' + (isLast ? '#c7cad1' : '#444') + ';">▼</button>' +
+      '</td>' +
       '<td style="white-space:nowrap;">' +
         '<a href="#product-' + p.id + '-preview">미리보기</a> ' +
         '<a href="#product-' + p.id + '-edit" style="margin-left:10px;">수정</a> ' +
@@ -1942,11 +1947,12 @@ function renderProducts() {
     '<ul class="header-notes subtab-notes">' +
       '<li>가격 변경·세트 구성 수정은 각 상품의 "수정"에서</li>' +
       '<li>품절 설정은 "상품 관리" 탭에서 진행</li>' +
+      '<li>▲▼ 버튼으로 목록 순서를 바꿀 수 있습니다. 이 순서가 고객용 판매몰의 상품 진열 순서에도 그대로 반영됩니다.</li>' +
       '<li>"미리보기"를 누르면 상품 등록 시 입력한 썸네일·상세 설명이 실제 판매몰 상품페이지와 같은 모습으로 보입니다(대리점 판매 설정 여부와 무관하게 항상 볼 수 있습니다)</li>' +
       '<li>삭제한 상품은 되돌릴 수 없습니다. 이미 발생한 주문 내역에는 "(삭제된 상품)"으로 표시됩니다.</li>' +
     '</ul>' +
     '<div class="card">' +
-    '<div class="table-wrap"><table><thead><tr><th>썸네일</th><th>코드</th><th>상품명</th><th>정상가</th><th>고객판매가</th><th>재고</th><th>상태</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div class="table-wrap"><table><thead><tr><th>썸네일</th><th>코드</th><th>상품명</th><th>정상가</th><th>고객판매가</th><th>재고</th><th>상태</th><th>순서</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
     '</div>';
 }
 function renderProductPreview(productId) {
@@ -1962,13 +1968,15 @@ function renderProductPreview(productId) {
   return '' +
     '<div class="page-header"><h2>상품 미리보기</h2><div class="hint">실제 판매몰에서 고객에게 보이는 상품페이지와 같은 모습입니다. 이 화면 자체는 판매되지 않으며, 본사 관리자에게만 보입니다.</div></div>' +
     '<p style="margin:-8px 0 16px;"><a href="#products">← 상품 목록으로</a></p>' +
-    '<div class="card shop-product-detail-grid" style="position:relative;">' +
-      '<div class="shop-product-thumb" style="position:relative;">' + (discountPct ? '<div class="shop-discount-badge">' + discountPct + '% OFF</div>' : '') + thumb + '</div>' +
-      '<div class="shop-product-detail-info">' +
-        '<h2 style="margin:0 0 8px;">' + esc(p.name) + '</h2>' +
-        '<div style="margin-bottom:14px;">' + (p.listPrice > p.sellingPrice ? '<span class="shop-product-list-price">' + won(p.listPrice) + '</span>' : '') + '<span class="shop-product-price" style="font-size:20px;">' + won(p.sellingPrice) + '</span></div>' +
-        '<div class="hint">' + (p.description ? p.description : "상품 상세 설명은 추후 등록됩니다.") + '</div>' +
+    '<div class="card" style="padding:28px;">' +
+      '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;">' +
+        '<div class="shop-product-thumb" style="position:relative;width:300px;max-width:100%;flex:none;">' + (discountPct ? '<div class="shop-discount-badge">' + discountPct + '% OFF</div>' : '') + thumb + '</div>' +
+        '<div style="flex:1;min-width:220px;">' +
+          '<h2 style="margin:0 0 8px;">' + esc(p.name) + '</h2>' +
+          '<div>' + (p.listPrice > p.sellingPrice ? '<span class="shop-product-list-price">' + won(p.listPrice) + '</span>' : '') + '<span class="shop-product-price" style="font-size:20px;">' + won(p.sellingPrice) + '</span></div>' +
+        '</div>' +
       '</div>' +
+      '<div class="hint" style="margin-top:24px;padding-top:24px;border-top:1px solid #ece3d6;">' + (p.description ? p.description : "상품 상세 설명은 추후 등록됩니다.") + '</div>' +
     '</div>';
 }
 function mountProducts() {
@@ -1987,6 +1995,23 @@ function mountProducts() {
       saveState();
       route();
     });
+  });
+  function moveProduct(id, dir) {
+    var idx = state.products.findIndex(function (x) { return x.id === id; });
+    if (idx < 0) return;
+    var swapIdx = dir === "up" ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= state.products.length) return;
+    var tmp = state.products[idx];
+    state.products[idx] = state.products[swapIdx];
+    state.products[swapIdx] = tmp;
+    saveState();
+    route();
+  }
+  document.querySelectorAll(".move-product-up").forEach(function (btn) {
+    btn.addEventListener("click", function () { moveProduct(Number(btn.getAttribute("data-id")), "up"); });
+  });
+  document.querySelectorAll(".move-product-down").forEach(function (btn) {
+    btn.addEventListener("click", function () { moveProduct(Number(btn.getAttribute("data-id")), "down"); });
   });
 }
 
