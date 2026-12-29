@@ -1024,7 +1024,7 @@ function route() {
   else if (hash === "product-new") { main.innerHTML = renderProductNew(); mountProductNew(); }
   else if (hash === "product-manage") { main.innerHTML = renderProductManage(); mountProductManage(); }
   else if (hash.match(/^product-\d+-edit$/)) { var pid = Number(hash.split("-")[1]); main.innerHTML = renderProductEdit(pid); mountProductEdit(pid); }
-  else if (hash.match(/^product-\d+-preview$/)) { var ppid = Number(hash.split("-")[1]); main.innerHTML = renderProductPreview(ppid); }
+  else if (hash.match(/^product-\d+-preview$/)) { var ppid = Number(hash.split("-")[1]); main.innerHTML = renderProductPreview(ppid); mountProductPreview(); }
   else if (hash === "inventory") { main.innerHTML = renderInventoryStatus(); mountInventoryStatus(); }
   else if (hash === "inventory-in") { main.innerHTML = renderInventoryIn(); mountInventoryIn(); }
   else if (hash === "inventory-history") { main.innerHTML = renderInventoryHistory(); mountInventoryHistory(); }
@@ -1977,7 +1977,12 @@ function renderProductPreview(productId) {
         '</div>' +
       '</div>' +
       '<div class="hint" style="margin-top:24px;padding-top:24px;border-top:1px solid #ece3d6;">' + (p.description ? p.description : "상품 상세 설명은 추후 등록됩니다.") + '</div>' +
-    '</div>';
+    '</div>' +
+    '<button type="button" id="product-preview-scrolltop" title="페이지 위로" style="position:fixed;right:28px;bottom:28px;width:48px;height:48px;border-radius:50%;background:#1f2430;color:#fff;border:none;box-shadow:0 4px 14px rgba(0,0,0,0.25);font-size:20px;cursor:pointer;z-index:40;">↑</button>';
+}
+function mountProductPreview() {
+  var btn = document.getElementById("product-preview-scrolltop");
+  if (btn) btn.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
 }
 function mountProducts() {
   document.querySelectorAll(".delete-product").forEach(function (btn) {
@@ -2253,12 +2258,11 @@ function renderProductManage() {
   return '' +
     renderProductTabs("product-manage") +
     '<div class="card"><h3>품절 처리</h3>' +
-    '<div class="form-row">' +
-      '<div class="field"><label>상품 선택</label><select id="pm-product">' + productOptions + '</select></div>' +
-      '<div class="field"><label>품절 범위</label>' +
-        '<label style="display:block;font-weight:400;"><input type="radio" name="pm-scope" value="ALL" checked> 전체 대리점 품절</label>' +
-        '<label style="display:block;font-weight:400;"><input type="radio" name="pm-scope" value="SPECIFIC"> 특정 대리점만 품절</label>' +
-      '</div>' +
+    '<div class="field" style="max-width:360px;"><label>상품 선택</label><select id="pm-product">' + productOptions + '</select></div>' +
+    '<div class="field" style="margin-top:18px;padding-top:18px;border-top:1px solid #ece3d6;text-align:left;">' +
+      '<label>품절 범위</label>' +
+      '<label style="display:block;font-weight:400;"><input type="radio" name="pm-scope" value="ALL" checked> 전체 대리점 품절</label>' +
+      '<label style="display:block;font-weight:400;"><input type="radio" name="pm-scope" value="SPECIFIC"> 특정 대리점만 품절</label>' +
     '</div>' +
     '<div id="pm-dealer-picker" style="display:none;">' +
       '<div class="field"><label>대리점 검색(코드/이름)</label><input type="text" id="pm-dealer-search" placeholder="예: D101, 수원"></div>' +
@@ -2266,8 +2270,8 @@ function renderProductManage() {
     '</div>' +
     '<div style="margin-top:16px;"><button id="pm-apply-soldout">품절 처리</button></div>' +
     '</div>' +
-    '<div class="card"><h3>전체 품절 상품</h3><div class="table-wrap"><table><thead><tr><th>상품</th><th>상태</th><th></th></tr></thead><tbody>' + globalRows + '</tbody></table></div></div>' +
-    '<div class="card"><h3>특정 대리점 품절 설정</h3><div class="table-wrap"><table><thead><tr><th>대리점</th><th>상품</th><th>설정일시</th><th></th></tr></thead><tbody>' + specificRows + '</tbody></table></div></div>';
+    '<div class="card"><h3>전체 대리점 품절 상품 목록</h3><div class="table-wrap"><table><thead><tr><th>상품</th><th>상태</th><th></th></tr></thead><tbody>' + globalRows + '</tbody></table></div></div>' +
+    '<div class="card"><h3>특정 대리점 품절 상품 목록</h3><div class="table-wrap"><table><thead><tr><th>대리점</th><th>상품</th><th>설정일시</th><th></th></tr></thead><tbody>' + specificRows + '</tbody></table></div></div>';
 }
 function mountProductManage() {
   var picker = document.getElementById("pm-dealer-picker");
